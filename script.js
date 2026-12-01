@@ -2,8 +2,8 @@
 const WHATSAPP_NUMBER = "5492983586586";
 
 // Tus URLs independientes de SheetDB
-const API_URL = "https://sheetdb.io/api/v1/15sgak5gg5zur";       // Base de datos de Autos
-const REVIEWS_API_URL = "https://sheetdb.io/api/v1/uh7jgm01bpmnk"; // Base de datos de Reseñas
+const API_URL = "https://sheetdb.io/api/v1/uh7jgm01bpmnk";       // Base de datos de Autos
+const REVIEWS_API_URL = "https://sheetdb.io/api/v1/15sgak5gg5zur"; // Base de datos de Reseñas
 
 let vehicles = [];
 let reviews = [];
