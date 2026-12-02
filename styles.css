@@ -1392,3 +1392,11 @@ footer {
     display: none !important;
   }
 }
+.vehicle-card.is-sold {
+  opacity: 0.78;
+}
+
+.vehicle-card.is-sold .vehicle-tag {
+  background-color: #333;
+  color: #fff;
+}
