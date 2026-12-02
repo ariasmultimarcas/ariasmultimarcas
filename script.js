@@ -17,6 +17,7 @@ const grid = document.querySelector("#vehicleGrid");
 const searchInput = document.querySelector("#searchInput");
 const typeFilter = document.querySelector("#typeFilter");
 const yearFilter = document.querySelector("#yearFilter");
+const statusFilter = document.querySelector("#statusFilter");
 const loadMoreBtn = document.querySelector("#loadMoreBtn");
 
 const formatPrice = value => new Intl.NumberFormat("es-AR", {
@@ -50,12 +51,16 @@ async function fetchVehicles() {
 
       currentPhotoIndex[item.id] = 0;
 
+      const rawStatus = String(item.status || item.estado || "disponible").trim().toLowerCase();
+      const normalizedStatus = rawStatus === "vendido" ? "vendido" : "disponible";
+
       return {
         ...item,
         id: Number(item.id),
         year: Number(item.year),
         km: Number(item.km),
         price: Number(item.price),
+        status: normalizedStatus,
         images: imgs
       };
     });
@@ -150,8 +155,10 @@ function renderVehicles() {
   const term = searchInput ? searchInput.value.trim().toLowerCase() : "";
   const type = typeFilter ? typeFilter.value : "todos";
   const yearRange = yearFilter ? yearFilter.value : "todos";
+  const status = statusFilter ? statusFilter.value : "disponible";
 
   const filtered = vehicles.filter(vehicle => {
+    const matchesStatus = status === "todos" || vehicle.status === status;
     const matchesTerm = `${vehicle.brand} ${vehicle.model} ${vehicle.version}`.toLowerCase().includes(term);
     const matchesType = type === "todos" || vehicle.type === type;
     
@@ -161,7 +168,7 @@ function renderVehicles() {
       matchesYear = vehicle.year >= minYear && vehicle.year <= maxYear;
     }
 
-    return matchesTerm && matchesType && matchesYear;
+    return matchesStatus && matchesTerm && matchesType && matchesYear;
   });
 
   if (!filtered.length) {
@@ -175,12 +182,14 @@ function renderVehicles() {
   grid.innerHTML = vehiclesToDisplay.map(vehicle => {
     const activeIndex = currentPhotoIndex[vehicle.id] || 0;
     const hasMultiple = vehicle.images.length > 1;
+    const isSold = vehicle.status === "vendido";
+    const badgeText = isSold ? "VENDIDO" : vehicle.tag;
 
     return `
-      <article class="vehicle-card">
+      <article class="vehicle-card ${isSold ? "is-sold" : ""}">
         <div class="vehicle-image">
           <img id="vehicle-img-${vehicle.id}" src="${vehicle.images[activeIndex]}" alt="${vehicle.brand} ${vehicle.model} ${vehicle.year}" loading="lazy" onclick="openModal(event, ${vehicle.id})" title="Hacé clic para ampliar">
-          <span class="vehicle-tag">${vehicle.tag}</span>
+          <span class="vehicle-tag">${badgeText}</span>
           
           ${hasMultiple ? `
             <button class="carousel-btn carousel-prev" onclick="prevPhoto(${vehicle.id},${vehicle.images.length})" aria-label="Foto anterior">&#10094;</button>
@@ -199,8 +208,8 @@ function renderVehicles() {
             <span>⚙ ${vehicle.version}</span>
           </div>
           <div class="vehicle-bottom">
-            <div class="vehicle-price">${formatPrice(vehicle.price)}<small>Precio contado / permuta</small></div>
-            <a class="vehicle-ask" href="${whatsappLink(`Hola, quiero consultar por el ${vehicle.brand} ${vehicle.model}${vehicle.year}. ¿Me pasan más información?`)}" target="_blank" rel="noopener" aria-label="Consultar por ${vehicle.brand} ${vehicle.model}">↗</a>
+            <div class="vehicle-price">${isSold ? "VENDIDO" : formatPrice(vehicle.price)}<small>${isSold ? "Operación concretada" : "Precio contado / permuta"}</small></div>
+            <a class="vehicle-ask" href="${whatsappLink(`Hola, quiero consultar por el ${vehicle.brand} ${vehicle.model} ${vehicle.year}. ¿Me pasan más información?`)}" target="_blank" rel="noopener" aria-label="Consultar por ${vehicle.brand} ${vehicle.model}">↗</a>
           </div>
         </div>
       </article>
@@ -270,6 +279,7 @@ function renderReviews() {
 if (searchInput) searchInput.addEventListener("input", () => { currentlyShown = 9; renderVehicles(); });
 if (typeFilter) typeFilter.addEventListener("change", () => { currentlyShown = 9; renderVehicles(); });
 if (yearFilter) yearFilter.addEventListener("change", () => { currentlyShown = 9; renderVehicles(); });
+if (statusFilter) statusFilter.addEventListener("change", () => { currentlyShown = 9; renderVehicles(); });
 
 const mainWhatsApp = document.querySelector("#mainWhatsApp");
 const floatingWhatsApp = document.querySelector("#floatingWhatsApp");
